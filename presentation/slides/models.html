@@ -10,7 +10,7 @@
 <tr><td>Decision Tree</td><td>97.60%</td><td>0.971</td><td>0.977</td></tr>
 <tr><td>KNN (k=5)</td><td>97.44%</td><td>0.970</td><td>0.972</td></tr>
 </table>
-<div class="figwrap" style="width:720px;height:440px"><img src="/_blob/8b10adbcb3b309a8f16ea8afecee6465" alt="Bar chart of test accuracy and macro F1 for the five models; Logistic Regression highest at about 0.99, KNN lowest at about 0.97" style="width:672px;height:392px"></div>
+<div class="figwrap" style="width:720px;height:440px"><img src="figures/03_model_comparison.png" alt="Bar chart of test accuracy and macro F1 for the five models; Logistic Regression highest at about 0.99, KNN lowest at about 0.97" style="width:672px;height:392px"></div>
 </div>
 <p class="footer">Test set: 3,757 held-out tickets · CV F1 = mean macro F1 over 5 folds of the training set</p>
 <aside>All models are above 97%, so the features do most of the work. Logistic Regression wins because it learns a weight for every word for every department. CV scores match the test scores closely, so the result is stable, not a lucky split.</aside>

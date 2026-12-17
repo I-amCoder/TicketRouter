@@ -13,15 +13,6 @@ SRC = ROOT / "presentation"
 OUT = ROOT / "docs"
 FIGS = ROOT / "reports" / "figures"
 
-# uploaded-asset ids used in the claude.ai deck -> local figure files
-BLOBS = {
-    "cc714715f5158e7c1aba5cab03b5d693": "01_class_distribution.png",
-    "8b10adbcb3b309a8f16ea8afecee6465": "03_model_comparison.png",
-    "fc0743176143678d3d9cb6b407cf885a": "04_confusion_matrix.png",
-    "b1033f3dec9a67ccc3b8d25dd21ea264": "05_gd_loss_curve.png",
-    "0b994ba1bc53af965c3a9869791a4e89": "06_knn_k_curve.png",
-    "245497f783fa10759530d16a6d362e2a": "07_tree_depth.png",
-}
 ARROW = ('<svg viewBox="0 0 36 20" width="36" height="20" aria-hidden="true">'
          '<path d="M0 6h22V0l14 10-14 10v-6H0z" fill="#C2410C"/></svg>')
 
@@ -29,10 +20,10 @@ deck = json.loads((SRC / "deck.json").read_text(encoding="utf-8"))
 font_href = next(iter(deck["faces"].values()))["href"]
 css = (SRC / "deck.css").read_text(encoding="utf-8")
 
-slides = []
+slides, figures = [], set()
 for sid in deck["order"]:
     html = (SRC / "slides" / f"{sid}.html").read_text(encoding="utf-8")
-    html = re.sub(r"/_blob/([0-9a-f]{32})", lambda m: "figures/" + BLOBS[m.group(1)], html)
+    figures.update(re.findall(r'src="figures/([^"]+)"', html))
     html = re.sub(r'<x-shape kind="arrow-right"[^>]*></x-shape>', ARROW, html)
     slides.append(html)
 
@@ -87,7 +78,7 @@ fit();show(i);
 
 OUT.mkdir(exist_ok=True)
 (OUT / "figures").mkdir(exist_ok=True)
-for f in BLOBS.values():
+for f in sorted(figures):
     shutil.copy(FIGS / f, OUT / "figures" / f)
 (OUT / "index.html").write_text(page, encoding="utf-8")
 (OUT / ".nojekyll").write_text("")
