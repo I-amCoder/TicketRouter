@@ -1,0 +1,10 @@
+# data (download with the command in README)
+data/*.csv
+# python / tooling
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+.vscode/
+# office temp files
+~$*

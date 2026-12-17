@@ -1,0 +1,17 @@
+﻿OK  my parcel still hasn't arrived after 10 days                   -> DELIVERY      99%  delivery_period   (expected DELIVERY)
+OK  I want to return these shoes and get my money back             -> REFUND       100%  get_refund   (expected REFUND)
+XX  you charged my card twice!!                                    -> CANCEL        86%  check_cancellation_fee   (expected PAYMENT)
+OK  can't log into my profile, forgot password                     -> ACCOUNT      100%  recover_password   (expected ACCOUNT)
+OK  please send me the bill for march                              -> INVOICE       84%  get_invoice   (expected INVOICE)
+OK  I need to change the address where my stuff gets shipped       -> SHIPPING      99%  change_shipping_address   (expected SHIPPING)
+XX  stop sending me promotional emails                             -> INVOICE       84%  get_invoice   (expected SUBSCRIPTION)
+OK  your service is terrible, I want to file a complaint           -> FEEDBACK      99%  complaint   (expected FEEDBACK)
+XX  how much does it cost to end my plan before the contract end   -> INVOICE       22%  check_cancellation_fee   (expected CANCEL)
+OK  connect me with an agent                                       -> CONTACT       99%  contact_human_agent   (expected CONTACT)
+OK  I want to add another item to the order I placed yesterday     -> ORDER         98%  change_order   (expected ORDER)
+OK  do you accept easypaisa or jazzcash?                           -> PAYMENT       92%  check_payment_methods   (expected PAYMENT)
+OK  how long does shipping to lahore take                          -> DELIVERY      89%  delivery_period   (expected DELIVERY)
+OK  cancel my order please                                         -> ORDER        100%  cancel_order   (expected ORDER)
+OK  has my refund been processed yet                               -> REFUND        98%  track_refund   (expected REFUND)
+
+Hand-written accuracy: 12/15

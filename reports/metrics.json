@@ -1,0 +1,265 @@
+{
+  "raw_rows": 26872,
+  "categories": 11,
+  "intents": 27,
+  "clean_rows": 18783,
+  "duplicates_removed": 8041,
+  "top_words": {
+    "ACCOUNT": [
+      "account",
+      "user",
+      "inform",
+      "help",
+      "profil",
+      "need"
+    ],
+    "CANCEL": [
+      "termin",
+      "earli",
+      "fee",
+      "charg",
+      "penalti",
+      "check"
+    ],
+    "CONTACT": [
+      "custom",
+      "talk",
+      "speak",
+      "what",
+      "can",
+      "support"
+    ],
+    "DELIVERY": [
+      "arriv",
+      "how",
+      "check",
+      "can",
+      "when",
+      "method"
+    ],
+    "FEEDBACK": [
+      "feedback",
+      "claim",
+      "file",
+      "compani",
+      "leav",
+      "complaint"
+    ],
+    "INVOICE": [
+      "invoic",
+      "look",
+      "download",
+      "bill",
+      "quick",
+      "need"
+    ],
+    "ORDER": [
+      "order",
+      "purchas",
+      "item",
+      "articl",
+      "help",
+      "product"
+    ],
+    "PAYMENT": [
+      "payment",
+      "option",
+      "method",
+      "modal",
+      "accept",
+      "onlin"
+    ],
+    "REFUND": [
+      "refund",
+      "money",
+      "reimburs",
+      "rebat",
+      "can",
+      "ask"
+    ],
+    "SHIPPING": [
+      "address",
+      "ship",
+      "deliveri",
+      "set",
+      "enter",
+      "submit"
+    ],
+    "SUBSCRIPTION": [
+      "newslett",
+      "subscript",
+      "corpor",
+      "compani",
+      "unsubscrib",
+      "receiv"
+    ]
+  },
+  "train_rows": 15026,
+  "test_rows": 3757,
+  "gd_loss_start": 2.39789527278737,
+  "gd_loss_end": 0.2553639987917192,
+  "tuning": {
+    "knn_k_curve": {
+      "1": 0.959950516499075,
+      "3": 0.9665872177836372,
+      "5": 0.9723016790256764,
+      "9": 0.9745519712261952,
+      "15": 0.9774205976457928,
+      "25": 0.9756676674922181
+    },
+    "knn_best_k": 15,
+    "lr_best_C": 10,
+    "lr_best_cv_f1": 0.9923500432745461,
+    "nb_best_alpha": 0.01,
+    "nb_best_cv_f1": 0.9833195762607527
+  },
+  "tree_depth": {
+    "depths": [
+      "5",
+      "10",
+      "20",
+      "40",
+      "80",
+      "none"
+    ],
+    "train": [
+      0.47218155197657397,
+      0.6472115000665513,
+      0.7814454944762412,
+      0.9385065885797951,
+      0.9894183415413283,
+      0.9990017303340876
+    ],
+    "test": [
+      0.4689912163960607,
+      0.6348150119776418,
+      0.7692307692307693,
+      0.9278679797710939,
+      0.9749800372637742,
+      0.9760447165291456
+    ]
+  },
+  "best_model": "Logistic Regression",
+  "best_report": {
+    "ACCOUNT": {
+      "precision": 0.9869668246445498,
+      "recall": 1.0,
+      "f1-score": 0.9934406678592725,
+      "support": 833.0
+    },
+    "CANCEL": {
+      "precision": 1.0,
+      "recall": 0.9866666666666667,
+      "f1-score": 0.9932885906040269,
+      "support": 150.0
+    },
+    "CONTACT": {
+      "precision": 1.0,
+      "recall": 0.996875,
+      "f1-score": 0.9984350547730829,
+      "support": 320.0
+    },
+    "DELIVERY": {
+      "precision": 0.9896193771626297,
+      "recall": 0.9862068965517241,
+      "f1-score": 0.9879101899827288,
+      "support": 290.0
+    },
+    "FEEDBACK": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 349.0
+    },
+    "INVOICE": {
+      "precision": 0.9662921348314607,
+      "recall": 0.9662921348314607,
+      "f1-score": 0.9662921348314607,
+      "support": 178.0
+    },
+    "ORDER": {
+      "precision": 0.9910714285714286,
+      "recall": 0.9866666666666667,
+      "f1-score": 0.9888641425389755,
+      "support": 450.0
+    },
+    "PAYMENT": {
+      "precision": 1.0,
+      "recall": 0.9907692307692307,
+      "f1-score": 0.9953632148377125,
+      "support": 325.0
+    },
+    "REFUND": {
+      "precision": 0.9929906542056075,
+      "recall": 0.9976525821596244,
+      "f1-score": 0.9953161592505855,
+      "support": 426.0
+    },
+    "SHIPPING": {
+      "precision": 1.0,
+      "recall": 0.9965397923875432,
+      "f1-score": 0.9982668977469671,
+      "support": 289.0
+    },
+    "SUBSCRIPTION": {
+      "precision": 1.0,
+      "recall": 0.9795918367346939,
+      "f1-score": 0.9896907216494846,
+      "support": 147.0
+    }
+  },
+  "intent_accuracy": 0.9805696034069736,
+  "intent_f1": 0.9760656234128198,
+  "results": [
+    {
+      "model": "Naive Bayes",
+      "cv_f1_mean": 0.9828033306510072,
+      "cv_f1_std": 0.0023169455373091225,
+      "accuracy": 0.9853606601011445,
+      "precision": 0.9890551316196323,
+      "recall": 0.9779290766700484,
+      "f1": 0.9828908518368941,
+      "train_time_s": 6.417325258255005
+    },
+    {
+      "model": "Logistic Regression",
+      "cv_f1_mean": 0.9923500432745461,
+      "cv_f1_std": 0.0008903392025252552,
+      "accuracy": 0.9928134149587436,
+      "precision": 0.9933582199468798,
+      "recall": 0.989750982433419,
+      "f1": 0.9915334340067544,
+      "train_time_s": 5.888866662979126
+    },
+    {
+      "model": "KNN (k=5, cosine)",
+      "cv_f1_mean": 0.9723016790256764,
+      "cv_f1_std": 0.0010488139301675047,
+      "accuracy": 0.9744476976310886,
+      "precision": 0.9689269144727519,
+      "recall": 0.9718399684898124,
+      "f1": 0.9703082443915189,
+      "train_time_s": 4.619588851928711
+    },
+    {
+      "model": "Decision Tree",
+      "cv_f1_mean": 0.9768790083446603,
+      "cv_f1_std": 0.002565318859092242,
+      "accuracy": 0.9760447165291456,
+      "precision": 0.9711533339754062,
+      "recall": 0.9716033408317564,
+      "f1": 0.9711170314975829,
+      "train_time_s": 1.499758005142212
+    },
+    {
+      "model": "Softmax GD (scratch)",
+      "cv_f1_mean": null,
+      "cv_f1_std": null,
+      "accuracy": 0.9776417354272026,
+      "precision": 0.9850878593153964,
+      "recall": 0.9640387764483183,
+      "f1": 0.9733633312758992,
+      "train_time_s": null
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+<section id="confusion" style="padding:96px 128px 140px">
+<p class="eyebrow">WEEK 4 · MULTI-CLASS EVALUATION</p>
+<h2 style="font-size:64px">Only 27 of 3,757 tickets misrouted</h2>
+<div class="split" style="margin-top:24px">
+<div class="figwrap" style="width:820px;height:684px;padding:12px"><img src="/_blob/fc0743176143678d3d9cb6b407cf885a" alt="Confusion matrix of the Logistic Regression model over 11 departments; almost all counts on the diagonal, largest off-diagonal cells are INVOICE predicted as ACCOUNT (4), and PAYMENT as ACCOUNT, SUBSCRIPTION as REFUND, ORDER as INVOICE (3 each)" style="width:796px;height:660px"></div>
+<div class="text">
+<p>The diagonal is correct routing. The few mistakes make sense:</p>
+<ul class="b">
+<li>INVOICE → ACCOUNT (4)</li>
+<li>PAYMENT → ACCOUNT (3)</li>
+<li>SUBSCRIPTION → REFUND (3)</li>
+<li>ORDER → INVOICE (3)</li>
+</ul>
+<p>The second-level <b>intent</b> model (27 classes) reaches <b>98.1%</b> accuracy.</p>
+</div>
+</div>
+<aside>Accuracy alone can hide problems in multi-class tasks, so we read the confusion matrix. The errors are between departments that share words, such as “bill”, “account” and “charge”.</aside>
+</section>

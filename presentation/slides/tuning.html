@@ -1,0 +1,16 @@
+<section id="tuning" class="alt">
+<p class="eyebrow">WEEK 5 · KNN AND DECISION TREES</p>
+<h2>Tuning shows the bias–variance trade-off</h2>
+<div class="row" style="margin-top:40px">
+<div class="card" style="padding:28px">
+<div class="figwrap" style="padding:0;height:400px"><img src="/_blob/0b994ba1bc53af965c3a9869791a4e89" alt="Line chart of KNN cross-validated macro F1 against k: rises from 0.960 at k=1 to a peak of 0.977 at k=15, then dips at k=25" style="width:632px;height:400px"></div>
+<p><b>KNN:</b> k=1 over-fits to single neighbours (0.960). k=15 is best (0.977); larger k starts to blur departments.</p>
+</div>
+<div class="card" style="padding:28px">
+<div class="figwrap" style="padding:0;height:400px"><img src="/_blob/245497f783fa10759530d16a6d362e2a" alt="Line chart of decision tree train and test accuracy against max depth: both about 47% at depth 5, rising to 99.9% train and 97.6% test with no depth limit" style="width:632px;height:400px"></div>
+<p><b>Decision Tree:</b> depth 5 under-fits (47%). No limit: 99.9% on train vs 97.6% on test, a sign of over-fitting.</p>
+</div>
+</div>
+<p class="footer">Grid search with 5-fold CV · also tuned: Logistic Regression C = 10, Naive Bayes α = 0.01</p>
+<aside>Both charts make the same point from opposite sides: a model that is too simple misses patterns, and a model that is too flexible memorises the training set.</aside>
+</section>

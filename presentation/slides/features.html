@@ -1,0 +1,22 @@
+<section id="features" class="alt">
+<p class="eyebrow">FEATURES · TF-IDF</p>
+<h2>Turning words into numbers</h2>
+<div class="split" style="align-items:flex-start">
+<div class="text">
+<p><b>TF-IDF</b> gives each word a weight: high if it appears in this message, lower if it appears in every message.</p>
+<p class="mono" style="font-size:28px;background:#FFFFFF;padding:20px 28px;border-radius:12px;color:#14213D">tfidf = tf(word, msg) × log(N / df(word))</p>
+<p>Settings: single words and word pairs, words in at least 2 messages, log-scaled counts.</p>
+</div>
+<table class="t" style="width:760px;margin-top:0">
+<tr><th style="width:38%">Department</th><th>Top words (stemmed)</th></tr>
+<tr><td>REFUND</td><td>refund, money, reimburs</td></tr>
+<tr><td>SHIPPING</td><td>address, ship, deliveri</td></tr>
+<tr><td>CANCEL</td><td>termin, earli, fee</td></tr>
+<tr><td>PAYMENT</td><td>payment, option, method</td></tr>
+<tr><td>ACCOUNT</td><td>account, user, profil</td></tr>
+<tr><td>CONTACT</td><td>custom, talk, speak</td></tr>
+</table>
+</div>
+<p class="footer">Top words = highest average TF-IDF weight in each department</p>
+<aside>The table shows the model has something real to learn: each department has its own vocabulary. CANCEL in this dataset means cancellation fees, which is why “termin”, “earli” and “fee” top the list.</aside>
+</section>

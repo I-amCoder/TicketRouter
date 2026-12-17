@@ -1,0 +1,18 @@
+<section id="pipeline" class="alt">
+<p class="eyebrow">OUR SOLUTION</p>
+<h2>Treat routing as multi-class text classification</h2>
+<p class="lead">Input: the customer’s message. Output: one of 11 departments, plus the specific intent.</p>
+<div class="pipe">
+<div class="step in" style="--i:0"><p class="k">01</p><h3>Clean</h3><p>Lowercase, drop placeholders, stop-words and punctuation, stem</p></div>
+<div class="arrow"><x-shape kind="arrow-right" style="background:#C2410C"></x-shape></div>
+<div class="step in" style="--i:1"><p class="k">02</p><h3>TF-IDF</h3><p>Turn each message into a vector of word weights</p></div>
+<div class="arrow"><x-shape kind="arrow-right" style="background:#C2410C"></x-shape></div>
+<div class="step in" style="--i:2"><p class="k">03</p><h3>Train</h3><p>Naive Bayes, Logistic Regression, KNN, Decision Tree</p></div>
+<div class="arrow"><x-shape kind="arrow-right" style="background:#C2410C"></x-shape></div>
+<div class="step in" style="--i:3"><p class="k">04</p><h3>Evaluate</h3><p>Accuracy, macro F1, 5-fold CV, confusion matrix</p></div>
+<div class="arrow"><x-shape kind="arrow-right" style="background:#C2410C"></x-shape></div>
+<div class="step in" style="--i:4"><p class="k">05</p><h3>Route</h3><p>Best model served in a Streamlit web app</p></div>
+</div>
+<p class="footer">TicketRouter · CS446 Machine Learning</p>
+<aside>Walk left to right. Each box is a file in our code: preprocess.py, train.py, and the Streamlit app.</aside>
+</section>
