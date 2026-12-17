@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folder structure · TicketRouter</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="./">🎫 TicketRouter</a>
+<nav><a href="presentation/">Presentation</a><a href="structure.html" aria-current="page">Folder structure</a><a href="code.html">Code explanation</a><a href="https://github.com/I-amCoder/TicketRouter">GitHub</a></nav>
+</div></header>
+
+<main class="wrap page">
+<p class="eyebrow">Repository map</p>
+<h1>Folder structure</h1>
+<p class="lead">The project is organised so that data, code, trained models and results each have their own folder. Each step of the pipeline is its own file.</p>
+
+<h2>At a glance</h2>
+<div class="tree">
+<div class="row dir"><div class="path">TicketRouter/</div><div class="desc">Project root</div></div>
+<div class="row dir"><div class="path">├── data/</div><div class="desc">The raw dataset CSV. Not stored on GitHub (19 MB); download it with the command in the README.</div></div>
+<div class="row"><div class="path">│   └── bitext_customer_support.csv</div><div class="desc">26,872 messages with <code>instruction</code> (text), <code>category</code> (department) and <code>intent</code> columns.</div></div>
+<div class="row dir"><div class="path">├── src/</div><div class="desc">All machine learning code.</div></div>
+<div class="row"><div class="path">│   ├── preprocess.py</div><div class="desc">Text cleaning: lowercase, remove placeholders and punctuation, stop-words, stemming.</div></div>
+<div class="row"><div class="path">│   ├── softmax_gd.py</div><div class="desc">Softmax (multi-class logistic) regression trained with gradient descent, written from scratch in NumPy.</div></div>
+<div class="row"><div class="path">│   ├── train.py</div><div class="desc">The main pipeline: EDA charts → cleaning → de-duplication → split → train 5 models → tune → evaluate → save.</div></div>
+<div class="row"><div class="path">│   └── predict.py</div><div class="desc">Predict from the command line, and the 15 hand-written test messages.</div></div>
+<div class="row dir"><div class="path">├── app/</div><div class="desc">The web app.</div></div>
+<div class="row"><div class="path">│   └── streamlit_app.py</div><div class="desc">Three tabs: route one ticket, route a CSV of tickets, and the model report.</div></div>
+<div class="row dir"><div class="path">├── models/</div><div class="desc">Trained models saved by <code>train.py</code> (loaded by the app and <code>predict.py</code>).</div></div>
+<div class="row"><div class="path">│   ├── category_model.joblib</div><div class="desc">TF-IDF + Logistic Regression pipeline that predicts the department (11 classes).</div></div>
+<div class="row"><div class="path">│   └── intent_model.joblib</div><div class="desc">The same pipeline type, predicting the specific intent (27 classes).</div></div>
+<div class="row dir"><div class="path">├── reports/</div><div class="desc">Results produced by <code>train.py</code>.</div></div>
+<div class="row"><div class="path">│   ├── metrics.json</div><div class="desc">Every number: dataset sizes, scores per model, tuning results, top words per department.</div></div>
+<div class="row"><div class="path">│   ├── model_comparison.csv</div><div class="desc">Accuracy, precision, recall, F1 and CV score for each model.</div></div>
+<div class="row"><div class="path">│   ├── handwritten_test.txt</div><div class="desc">Output of the 15 hand-written test messages (12/15 correct).</div></div>
+<div class="row"><div class="path">│   └── figures/</div><div class="desc">7 charts: class distribution, message length, model comparison, confusion matrix, loss curve, KNN k, tree depth.</div></div>
+<div class="row dir"><div class="path">├── presentation/</div><div class="desc">Source of the slide deck.</div></div>
+<div class="row"><div class="path">│   ├── slides/*.html</div><div class="desc">One HTML file per slide.</div></div>
+<div class="row"><div class="path">│   ├── deck.css · deck.json</div><div class="desc">Shared slide styles, and the slide order and title.</div></div>
+<div class="row"><div class="path">│   └── build.py</div><div class="desc">Combines the slides into one web slideshow in <code>docs/presentation/</code>.</div></div>
+<div class="row dir"><div class="path">├── docs/</div><div class="desc">This website (served by GitHub Pages).</div></div>
+<div class="row"><div class="path">├── Project_Proposal.md / .docx</div><div class="desc">The Phase 1 project proposal.</div></div>
+<div class="row"><div class="path">├── environment.yml</div><div class="desc">Conda environment: Python 3.11, pandas, scikit-learn, NLTK, matplotlib, seaborn, Streamlit.</div></div>
+<div class="row"><div class="path">└── README.md</div><div class="desc">Overview, results, setup and run instructions.</div></div>
+</div>
+
+<h2>How the pieces connect</h2>
+<p><code>data/</code> → <code>src/train.py</code> (uses <code>preprocess.py</code> and <code>softmax_gd.py</code>) → writes <code>models/</code> and <code>reports/</code> → <code>app/streamlit_app.py</code> and <code>src/predict.py</code> load <code>models/</code> to route new messages.</p>
+
+<h2>Run it yourself</h2>
+<pre><span class="c"># 1. create the environment</span>
+conda env create -f environment.yml
+conda activate ticketrouter
+
+<span class="c"># 2. download the dataset into data/ (command in README.md)</span>
+
+<span class="c"># 3. train, evaluate and save everything (about 1–2 minutes)</span>
+python src/train.py
+
+<span class="c"># 4. try it</span>
+python src/predict.py <span class="s">"where is my parcel?"</span>
+streamlit run app/streamlit_app.py</pre>
+</main>
+
+<footer><div class="wrap">Junaid Ali · CS446 Machine Learning · <a href="./">Home</a> · <a href="code.html">Next: Code explanation →</a></div></footer>
+</body>
+</html>

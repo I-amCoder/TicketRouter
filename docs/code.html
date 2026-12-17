@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code explanation · TicketRouter</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="./">🎫 TicketRouter</a>
+<nav><a href="presentation/">Presentation</a><a href="structure.html">Folder structure</a><a href="code.html" aria-current="page">Code explanation</a><a href="https://github.com/I-amCoder/TicketRouter">GitHub</a></nav>
+</div></header>
+
+<main class="wrap page">
+<p class="eyebrow">Walkthrough</p>
+<h1>Code explanation</h1>
+<p class="lead">This page goes through the code in the order the data flows through it. Each file shows its key code, what it does, and the course concept it uses.</p>
+<div class="toc">
+<a href="#preprocess">preprocess.py</a><a href="#train">train.py</a><a href="#softmax">softmax_gd.py</a><a href="#predict">predict.py</a><a href="#app">streamlit_app.py</a>
+</div>
+
+<!-- ============================================================ -->
+<section class="file" id="preprocess">
+<h3>src/preprocess.py</h3>
+<span class="tag">Week 2 · Data cleaning</span>
+<p>Raw messages are messy: capital letters, punctuation, typos and template placeholders like <code>{{Order Number}}</code>. <code>clean_text()</code> turns each message into a short list of meaningful word stems.</p>
+<pre><span class="d">KEEP</span> = {<span class="s">"not"</span>, <span class="s">"no"</span>, <span class="s">"cannot"</span>, <span class="s">"can"</span>, <span class="s">"how"</span>, <span class="s">"where"</span>, <span class="s">"when"</span>, <span class="s">"what"</span>, <span class="s">"why"</span>, <span class="s">"change"</span>, <span class="s">"back"</span>}
+<span class="d">STOP_WORDS</span> = set(ENGLISH_STOP_WORDS) - KEEP
+
+<span class="k">def</span> clean_text(text, stem=<span class="k">True</span>):
+    text = str(text).lower()
+    text = _placeholder.sub(<span class="s">" "</span>, text)      <span class="c"># {{Order Number}} -&gt; removed</span>
+    text = text.replace(<span class="s">"'"</span>, <span class="s">""</span>)              <span class="c"># can't -&gt; cant</span>
+    text = _non_letters.sub(<span class="s">" "</span>, text)      <span class="c"># keep letters only</span>
+    tokens = [t <span class="k">for</span> t <span class="k">in</span> text.split() <span class="k">if</span> t <span class="k">not in</span> STOP_WORDS <span class="k">and</span> len(t) &gt; 1]
+    <span class="k">if</span> stem:
+        tokens = [_stemmer.stem(t) <span class="k">for</span> t <span class="k">in</span> tokens]   <span class="c"># refunds -&gt; refund, charged -&gt; charg</span>
+    <span class="k">return</span> <span class="s">" "</span>.join(tokens)</pre>
+<p><b>Why keep some stop-words?</b> Standard stop-word lists remove words like “where” and “not”, but for routing they matter: “where is my order” is DELIVERY, and “not” changes meaning. So these words are taken out of the stop-word list.</p>
+<p><b>Example:</b> <code>"I can't cancel purchase {{Order Number}}!!"</code> → <code>"cancel purchas"</code></p>
+</section>
+
+<!-- ============================================================ -->
+<section class="file" id="train">
+<h3>src/train.py</h3>
+<span class="tag">Week 2 · Classification</span><span class="tag">Week 4 · Multi-class and accuracy</span><span class="tag">Week 5 · KNN, Decision Tree</span><span class="tag">Week 8 · Naive Bayes</span>
+<p>The main script. It runs the whole pipeline from start to finish and writes all models, charts and metrics. Its steps are numbered in the code comments.</p>
+
+<h3>Steps 1–2 · Load, explore, clean, remove duplicates</h3>
+<pre>df = pd.read_csv(DATA)[[<span class="s">"instruction"</span>, <span class="s">"category"</span>, <span class="s">"intent"</span>]]
+df[<span class="s">"clean"</span>] = df.instruction.map(clean_text)
+df = df.drop_duplicates(subset=<span class="s">"clean"</span>)   <span class="c"># 26,872 -&gt; 18,783 rows</span></pre>
+<p>Many messages in the dataset are small variations of the same template, so after cleaning, 8,041 rows are exact repeats. If we kept them, the same sentence could be in both the training and test sets, and the test score would be too optimistic. Dropping them keeps the evaluation honest.</p>
+
+<h3>Step 3 · Stratified train/test split</h3>
+<pre>X_train, X_test, y_train, y_test, i_train, i_test = train_test_split(
+    df.clean, df.category, df.intent, test_size=<span class="d">0.2</span>, stratify=df.category, random_state=<span class="d">42</span>)</pre>
+<p>80% of the data is used for training and 20% is held back for testing. <code>stratify</code> keeps the share of each department the same in both sets.</p>
+
+<h3>Step 4 · TF-IDF features + four course models</h3>
+<pre>tfidf = <span class="k">lambda</span>: TfidfVectorizer(ngram_range=(<span class="d">1</span>, <span class="d">2</span>), min_df=<span class="d">2</span>, sublinear_tf=<span class="k">True</span>)
+
+models = {
+    <span class="s">"Naive Bayes"</span>:         MultinomialNB(alpha=<span class="d">0.1</span>),
+    <span class="s">"Logistic Regression"</span>: LogisticRegression(C=<span class="d">10</span>, max_iter=<span class="d">2000</span>),
+    <span class="s">"KNN (k=5, cosine)"</span>:   KNeighborsClassifier(n_neighbors=<span class="d">5</span>, metric=<span class="s">"cosine"</span>),
+    <span class="s">"Decision Tree"</span>:       DecisionTreeClassifier(random_state=<span class="d">42</span>),
+}
+<span class="k">for</span> name, clf <span class="k">in</span> models.items():
+    pipe = Pipeline([(<span class="s">"tfidf"</span>, tfidf()), (<span class="s">"clf"</span>, clf)])
+    cv_scores = cross_val_score(pipe, X_train, y_train, cv=cv, scoring=<span class="s">"f1_macro"</span>)
+    pipe.fit(X_train, y_train)
+    p = pipe.predict(X_test)</pre>
+<p><b>TF-IDF</b> turns each message into a vector: each word or word pair gets a weight that is high when it is frequent in this message and rare across all messages. <code>ngram_range=(1, 2)</code> adds word pairs such as “cancel order”.</p>
+<p>A <b>Pipeline</b> joins the vectoriser and the classifier, so TF-IDF is learned only from the training folds. This avoids leaking test data into the features.</p>
+<ul>
+<li><b>Naive Bayes</b> uses word probabilities per class and the naive independence assumption. It is fast and strong on text.</li>
+<li><b>Logistic Regression</b> learns one weight per word per department and minimises cross-entropy loss. This was the best model.</li>
+<li><b>KNN</b> finds the 5 most similar training messages by cosine similarity and takes a majority vote.</li>
+<li><b>Decision Tree</b> learns a series of “does the message contain word X?” questions.</li>
+</ul>
+
+<h3>Step 6 · Tuning with grid search</h3>
+<pre>grid = GridSearchCV(Pipeline([(<span class="s">"tfidf"</span>, tfidf()), (<span class="s">"clf"</span>, KNeighborsClassifier(metric=<span class="s">"cosine"</span>))]),
+                    {<span class="s">"clf__n_neighbors"</span>: [<span class="d">1</span>, <span class="d">3</span>, <span class="d">5</span>, <span class="d">9</span>, <span class="d">15</span>, <span class="d">25</span>]}, cv=cv, scoring=<span class="s">"f1_macro"</span>)</pre>
+<p>Grid search tries each value with 5-fold cross-validation and keeps the best. We also tune Logistic Regression's <code>C</code> and Naive Bayes' <code>alpha</code>, and we plot Decision Tree depth against train and test accuracy to show over-fitting.</p>
+
+<h3>Step 7 · Evaluation</h3>
+<table class="m">
+<tr><th>Model</th><th>Accuracy</th><th>Macro F1</th><th>5-fold CV F1</th></tr>
+<tr class="best"><td>Logistic Regression</td><td>99.28%</td><td>0.992</td><td>0.992</td></tr>
+<tr><td>Naive Bayes</td><td>98.54%</td><td>0.983</td><td>0.983</td></tr>
+<tr><td>Softmax GD (from scratch)</td><td>97.76%</td><td>0.973</td><td>n/a</td></tr>
+<tr><td>Decision Tree</td><td>97.60%</td><td>0.971</td><td>0.977</td></tr>
+<tr><td>KNN (k=5)</td><td>97.44%</td><td>0.970</td><td>0.972</td></tr>
+</table>
+<p><b>Macro F1</b> averages the F1 score over all 11 departments equally, so a small department counts as much as a large one. The confusion matrix shows which departments get mixed up.</p>
+
+<h3>Steps 8–9 · Intent model and saving</h3>
+<pre>intent_model = Pipeline([(<span class="s">"tfidf"</span>, tfidf()), (<span class="s">"clf"</span>, LogisticRegression(C=<span class="d">10</span>, max_iter=<span class="d">3000</span>))]).fit(X_train, i_train)
+joblib.dump(best, MODELS / <span class="s">"category_model.joblib"</span>)
+joblib.dump(intent_model, MODELS / <span class="s">"intent_model.joblib"</span>)</pre>
+<p>A second model predicts the specific intent (e.g. <code>get_refund</code> vs <code>track_refund</code>) at 98.1% accuracy. Both trained pipelines are saved, so the app can load them without retraining.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="file" id="softmax">
+<h3>src/softmax_gd.py</h3>
+<span class="tag">Week 3 · Loss function</span><span class="tag">Week 3 · Gradient descent</span>
+<p>To show what Logistic Regression does inside, we wrote multi-class (softmax) regression from scratch in NumPy, with no scikit-learn.</p>
+<pre><span class="k">for</span> epoch <span class="k">in</span> range(self.epochs):
+    P = self._softmax(X @ self.W + self.b)                                   <span class="c"># 1. predicted probabilities</span>
+    loss = -np.mean(np.sum(Y * np.log(P + <span class="d">1e-12</span>), axis=<span class="d">1</span>)) \
+           + self.l2 / <span class="d">2</span> * np.sum(self.W ** <span class="d">2</span>)                                <span class="c"># 2. cross-entropy + L2</span>
+    G  = P - Y                                                               <span class="c"># 3. gradient w.r.t. scores</span>
+    dW = X.T @ G / n + self.l2 * self.W
+    db = G.mean(axis=<span class="d">0</span>)
+    self.W -= self.lr * dW                                                   <span class="c"># 4. step downhill</span>
+    self.b -= self.lr * db</pre>
+<ol>
+<li><b>Softmax</b> turns the 11 scores into probabilities that add up to 1.</li>
+<li><b>Cross-entropy loss</b> is small when the true department gets a high probability. L2 regularisation keeps the weights small.</li>
+<li>For softmax with cross-entropy, the gradient is simply <code>P − Y</code> (prediction minus the one-hot truth).</li>
+<li><b>Gradient descent</b> moves the weights a small step (<code>lr</code>) against the gradient.</li>
+</ol>
+<p>The loss falls from 2.40 to 0.26 in 400 epochs and the model reaches 97.8% test accuracy. scikit-learn gets 99.3% because it uses a stronger optimiser (L-BFGS); the model itself is the same.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="file" id="predict">
+<h3>src/predict.py</h3>
+<span class="tag">Testing on new data</span>
+<p>This file loads the saved models and routes any message. Run it without arguments to test 15 messages we wrote ourselves, which are not in the dataset.</p>
+<pre><span class="k">def</span> route(msg):
+    c = clean_text(msg)                          <span class="c"># same cleaning as training</span>
+    p = cat_model.predict_proba([c])[<span class="d">0</span>]
+    i = p.argmax()
+    <span class="k">return</span> cat_model.classes_[i], p[i], intent_model.predict([c])[<span class="d">0</span>]</pre>
+<p>Result: <b>12/15 correct</b>. The misses use wording the template dataset rarely contains (for example “charged my card twice”). This is the project's main limitation, and we report it openly.</p>
+</section>
+
+<!-- ============================================================ -->
+<section class="file" id="app">
+<h3>app/streamlit_app.py</h3>
+<span class="tag">Deployment</span>
+<p>The web app has three tabs: route one message, route a CSV of messages, and the model report with all charts.</p>
+<pre><span class="d">CONFIDENCE_THRESHOLD</span> = <span class="d">0.60</span>
+<span class="k">if</span> conf &lt; CONFIDENCE_THRESHOLD:
+    st.warning(<span class="s">"Low confidence: flag this ticket for manual review."</span>)
+
+<span class="k">def</span> keywords(clean, label, n=<span class="d">5</span>):
+    x = tfidf.transform([clean]).toarray().ravel()
+    contrib = x * clf.coef_[list(clf.classes_).index(label)]   <span class="c"># word weight × model weight</span>
+    ...</pre>
+<p><b>Low-confidence flag:</b> when the top probability is below 60%, the ticket goes to a person instead of being routed automatically.</p>
+<p><b>Explanation:</b> each word's contribution is its TF-IDF value multiplied by the Logistic Regression weight for the predicted department. The words with the largest contributions are shown as the reason for the decision.</p>
+</section>
+</main>
+
+<footer><div class="wrap">Junaid Ali · CS446 Machine Learning · <a href="./">Home</a> · <a href="structure.html">← Folder structure</a> · <a href="presentation/">Presentation →</a></div></footer>
+</body>
+</html>

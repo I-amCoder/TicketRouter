@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "presentation"
-OUT = ROOT / "docs"
+OUT = ROOT / "docs" / "presentation"
 FIGS = ROOT / "reports" / "figures"
 
 ARROW = ('<svg viewBox="0 0 36 20" width="36" height="20" aria-hidden="true">'
@@ -45,6 +45,9 @@ section > aside {{ display:none; }}
 #hud {{ position:fixed; right:16px; bottom:12px; color:#8A96AB; font:14px Inter, Arial, sans-serif; }}
 .nav {{ position:fixed; top:0; bottom:0; width:15%; cursor:pointer; }}
 #prev {{ left:0; }} #next {{ right:0; }}
+#home {{ position:fixed; left:16px; top:12px; z-index:5; color:#C9D3E3; font:600 14px Inter, Arial, sans-serif; text-decoration:none;
+  background:rgba(11,18,34,.7); padding:6px 12px; border-radius:999px; }}
+#home:hover {{ color:#F7F6F2; }}
 {css}
 </style>
 </head>
@@ -53,6 +56,7 @@ section > aside {{ display:none; }}
 {chr(10).join(slides)}
 </div>
 <div class="nav" id="prev" title="Previous"></div><div class="nav" id="next" title="Next"></div>
+<a id="home" href="../">← Home</a>
 <div id="notes"></div>
 <div id="hud"></div>
 <script>
@@ -76,10 +80,10 @@ fit();show(i);
 </html>
 """
 
-OUT.mkdir(exist_ok=True)
+OUT.mkdir(parents=True, exist_ok=True)
 (OUT / "figures").mkdir(exist_ok=True)
 for f in sorted(figures):
     shutil.copy(FIGS / f, OUT / "figures" / f)
 (OUT / "index.html").write_text(page, encoding="utf-8")
-(OUT / ".nojekyll").write_text("")
+(OUT.parent / ".nojekyll").write_text("")
 print(f"Built {OUT / 'index.html'} with {len(slides)} slides")

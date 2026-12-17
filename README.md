@@ -2,7 +2,7 @@
 
 TicketRouter reads a customer support message and sends it to the department that should handle it (Refunds, Shipping, Payments and so on). It is the CS446 Machine Learning course project.
 
-**📊 Presentation:** https://i-amcoder.github.io/TicketRouter/ (← / → to navigate, F for fullscreen, N for speaker notes)
+**🌐 Project site:** https://i-amcoder.github.io/TicketRouter/ (presentation, folder structure and code explanation)
 
 ## Problem
 Support teams receive thousands of messages a day, and a person has to read each one before forwarding it to the right team. Doing this by hand is slow and error-prone. When a ticket goes to the wrong team, the customer waits longer.
@@ -44,7 +44,7 @@ app/streamlit_app.py      web app
 models/                   saved pipelines (.joblib)
 reports/                  metrics.json, model_comparison.csv, figures/
 presentation/             slide sources + build.py
-docs/                     built slideshow (served by GitHub Pages)
+docs/                     project website (GitHub Pages): home, structure, code walkthrough, presentation/
 ```
 
 ## Setup and run
