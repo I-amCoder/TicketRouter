@@ -8,7 +8,5 @@ dependencies:
   - scikit-learn
   - matplotlib
   - seaborn
-  - nltk
   - streamlit
   - joblib
-  - jupyter

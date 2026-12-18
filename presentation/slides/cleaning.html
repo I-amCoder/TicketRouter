@@ -1,14 +1,14 @@
 <section id="cleaning">
 <p class="eyebrow">WEEK 2 · DATA CLEANING</p>
-<h2>Raw text in, clean tokens out</h2>
+<h2>Raw text in, clean words out</h2>
 <div class="ex">
-<div class="exrow in" style="--i:0"><p class="raw">I can't cancel purchase {{Order Number}}!!</p><p class="clean">cancel purchas</p></div>
-<div class="exrow in" style="--i:1"><p class="raw">where is my refund??</p><p class="clean">where refund</p></div>
-<div class="exrow in" style="--i:2"><p class="raw">I was charged TWICE for my invoice</p><p class="clean">charg twice invoic</p></div>
+<div class="exrow in" style="--i:0"><p class="raw">I can't cancel purchase {{Order Number}}!!</p><p class="clean">cancel purchase</p></div>
+<div class="exrow in" style="--i:1"><p class="raw">I was charged TWICE for my invoice</p><p class="clean">charged twice invoice</p></div>
+<div class="exrow in" style="--i:2"><p class="raw">help me to track order {{Order Number}}</p><p class="clean">help track order</p></div>
 </div>
 <div class="row" style="margin-top:48px">
-<div class="card"><h3>Kept question words</h3><p>“where”, “how”, “not” and “cannot” stay, because they change the meaning.</p></div>
-<div class="card"><h3>Removed duplicates</h3><p>After cleaning, 8,041 rows were exact repeats. We dropped them so no sentence sits in both train and test: 18,783 rows remain.</p></div>
+<div class="card"><h3>Four steps</h3><p>Lowercase, remove {{placeholders}}, keep letters only, remove common stop-words like “I”, “my”, “the”.</p></div>
+<div class="card"><h3>Removed duplicates</h3><p>After cleaning, 8,657 rows were exact repeats. We dropped them so no sentence sits in both train and test: 18,215 rows remain.</p></div>
 </div>
 <p class="footer">src/preprocess.py</p>
 <aside>The duplicate step matters: without it, the test set contains sentences the model already saw, and the accuracy would look better than it really is.</aside>

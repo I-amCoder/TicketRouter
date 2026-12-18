@@ -1,8 +1,8 @@
-"""Route messages from the command line, and sanity-check on hand-written tickets
-that are NOT in the dataset (real-world wording).
+"""Route a message from the command line, or test the model on hand-written messages
+that are NOT in the dataset.
 
     python src/predict.py "where is my parcel?"
-    python src/predict.py            # runs the hand-written test set
+    python src/predict.py            # runs the hand-written test
 """
 import sys
 from pathlib import Path
@@ -13,10 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from preprocess import clean_text  # noqa: E402
 
-cat_model = joblib.load(ROOT / "models" / "category_model.joblib")
-intent_model = joblib.load(ROOT / "models" / "intent_model.joblib")
+model = joblib.load(ROOT / "models" / "ticket_model.joblib")
 
-HANDWRITTEN = [  # (message, expected department)
+HANDWRITTEN = [  # (message, correct department)
     ("my parcel still hasn't arrived after 10 days", "DELIVERY"),
     ("I want to return these shoes and get my money back", "REFUND"),
     ("you charged my card twice!!", "PAYMENT"),
@@ -35,21 +34,22 @@ HANDWRITTEN = [  # (message, expected department)
 ]
 
 
-def route(msg):
-    c = clean_text(msg)
-    p = cat_model.predict_proba([c])[0]
-    i = p.argmax()
-    return cat_model.classes_[i], p[i], intent_model.predict([c])[0]
+def route(message):
+    """Return (department, confidence) for one message."""
+    probs = model.predict_proba([clean_text(message)])[0]
+    best = probs.argmax()
+    return model.classes_[best], probs[best]
 
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
-        dept, conf, intent = route(" ".join(sys.argv[1:]))
-        print(f"{dept} ({conf:.0%})  intent={intent}")
+        dept, conf = route(" ".join(sys.argv[1:]))
+        print(f"{dept} ({conf:.0%})")
     else:
         correct = 0
-        for msg, exp in HANDWRITTEN:
-            dept, conf, intent = route(msg)
-            ok = dept == exp; correct += ok
-            print(f"{'OK ' if ok else 'XX '} {msg[:60]:62} -> {dept:12} {conf:4.0%}  {intent}   (expected {exp})")
+        for msg, expected in HANDWRITTEN:
+            dept, conf = route(msg)
+            correct += dept == expected
+            mark = "OK" if dept == expected else "XX"
+            print(f"{mark}  {msg[:60]:62} -> {dept:12} {conf:4.0%}  (expected {expected})")
         print(f"\nHand-written accuracy: {correct}/{len(HANDWRITTEN)}")

@@ -8,40 +8,43 @@ TicketRouter reads a customer support message and sends it to the department tha
 Support teams receive thousands of messages a day, and a person has to read each one before forwarding it to the right team. Doing this by hand is slow and error-prone. When a ticket goes to the wrong team, the customer waits longer.
 
 ## Solution
-This is a multi-class **text classification** problem: **TF-IDF** features are fed to a supervised classifier. Four course algorithms are compared, plus a softmax regression implemented from scratch with gradient descent:
+This is a multi-class **text classification** problem: messages are cleaned, turned into **TF-IDF** features, and fed to a supervised classifier. Four course algorithms are compared:
 
 | Model | Test accuracy | Macro F1 | 5-fold CV F1 |
 |---|---|---|---|
-| **Logistic Regression** (best) | **99.28%** | **0.9915** | 0.9924 |
-| Multinomial Naive Bayes | 98.54% | 0.9829 | 0.9828 |
-| Softmax regression, gradient descent (from scratch) | 97.76% | 0.9734 | n/a |
-| Decision Tree | 97.60% | 0.9711 | 0.9769 |
-| KNN (k=5, cosine) | 97.44% | 0.9703 | 0.9723 |
+| **Logistic Regression** (best) | **99.26%** | **0.9912** | 0.9896 |
+| Decision Tree | 98.55% | 0.9811 | 0.9740 |
+| Multinomial Naive Bayes | 98.46% | 0.9816 | 0.9786 |
+| KNN (k=5, cosine) | 97.89% | 0.9768 | 0.9727 |
 
-The second-level **intent** model (27 classes) reaches **98.06%** accuracy.
-On **15 hand-written messages** that are not in the dataset it gets **12/15** right (see `reports/handwritten_test.txt`).
+On **15 hand-written messages** that are not in the dataset it gets **13/15** right (see `reports/handwritten_test.txt`). Both mistakes had low confidence, so the app would send them to a person.
 
 ## Key features
-- Predicts the department, a confidence score and the specific intent for a single message
-- Flags low-confidence tickets (< 60%) for manual review
-- Shows the top-3 departments and the keywords that drove the prediction
-- Routes a whole CSV of tickets at once and lets you download the result
-- Model report page with all evaluation charts
+- Predicts the department and a confidence score for any message
+- Flags low-confidence tickets (< 60%) for a person to check
+- Model report with scores and evaluation charts
 
 ## Dataset
-[Bitext Customer Support Dataset](https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset) (CDLA-Sharing-1.0)
-- 26,872 messages, 11 departments, 27 intents
-- After cleaning and **de-duplication** (removing 8,041 near-duplicates so the same sentence can't appear in both train and test): **18,783 rows**, split 80/20 with stratification
+[Bitext Customer Support Dataset](https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset) (CDLA-Sharing-1.0): 26,872 messages, one 19 MB CSV.
+
+| Column | What it holds | Used? |
+|---|---|---|
+| `instruction` | The customer's message, e.g. "question about cancelling order {{Order Number}}" | **Input (X)** |
+| `category` | Department that should handle it (11 values: ACCOUNT, CANCEL, CONTACT, DELIVERY, FEEDBACK, INVOICE, ORDER, PAYMENT, REFUND, SHIPPING, SUBSCRIPTION) | **Label (y)** |
+| `intent` | The exact request inside the department (27 values, e.g. `cancel_order`) | No |
+| `response` | A sample chatbot reply | No |
+| `flags` | Letters describing the wording style (e.g. Q = colloquial, Z = typos) | No |
+
+After cleaning and **de-duplication** (8,657 rows became identical and were removed, so the same sentence can't appear in both train and test): **18,215 rows**, split 80/20 with stratification (14,572 train / 3,643 test).
 
 ## Project structure
 ```
 data/                     raw CSV
-src/preprocess.py         text cleaning (lowercase, placeholders, stop-words, stemming)
-src/softmax_gd.py         softmax regression + gradient descent from scratch
-src/train.py              EDA, training, CV, tuning, evaluation, figures, saved models
+src/preprocess.py         text cleaning (lowercase, placeholders, punctuation, stop-words)
+src/train.py              explore, clean, split, train 4 models, cross-validate, evaluate, save
 src/predict.py            CLI prediction + hand-written test set
 app/streamlit_app.py      web app
-models/                   saved pipelines (.joblib)
+models/                   saved model (ticket_model.joblib)
 reports/                  metrics.json, model_comparison.csv, figures/
 presentation/             slide sources + build.py
 docs/                     project website (GitHub Pages): home, structure, code walkthrough, presentation/
@@ -55,13 +58,13 @@ conda activate ticketrouter
 # download the dataset
 curl -L -o data/bitext_customer_support.csv "https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset/resolve/main/Bitext_Sample_Customer_Support_Training_Dataset_27K_responses-v11.csv"
 
-python src/train.py                         # train + evaluate (≈1–2 min)
+python src/train.py                         # train + evaluate (≈1 min)
 python src/predict.py "where is my parcel?" # quick prediction
 streamlit run app/streamlit_app.py          # web app
 ```
 
 ## Limitations and future work
-- The dataset is template-based, so wording far from its phrasing (e.g. "charged twice") is harder. That is why the 12/15 result on hand-written messages is lower than the 99% test score. Next steps: collect real tickets and add Roman Urdu messages.
+- The dataset is template-based, so wording far from its phrasing (e.g. "charged twice") is harder. That is why the 13/15 result on hand-written messages is lower than the 99% test score. Next steps: collect real tickets and add Roman Urdu messages.
 - Each message gets a single label. Messages that raise several issues at once are out of scope.
 
 ## Links

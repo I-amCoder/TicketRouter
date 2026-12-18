@@ -22,34 +22,41 @@
 <div class="tree">
 <div class="row dir"><div class="path">TicketRouter/</div><div class="desc">Project root</div></div>
 <div class="row dir"><div class="path">├── data/</div><div class="desc">The raw dataset CSV. Not stored on GitHub (19 MB); download it with the command in the README.</div></div>
-<div class="row"><div class="path">│   └── bitext_customer_support.csv</div><div class="desc">26,872 messages with <code>instruction</code> (text), <code>category</code> (department) and <code>intent</code> columns.</div></div>
+<div class="row"><div class="path">│   └── bitext_customer_support.csv</div><div class="desc">26,872 messages, 5 columns. We use <code>instruction</code> (the message) and <code>category</code> (the department). See the column table below.</div></div>
 <div class="row dir"><div class="path">├── src/</div><div class="desc">All machine learning code.</div></div>
-<div class="row"><div class="path">│   ├── preprocess.py</div><div class="desc">Text cleaning: lowercase, remove placeholders and punctuation, stop-words, stemming.</div></div>
-<div class="row"><div class="path">│   ├── softmax_gd.py</div><div class="desc">Softmax (multi-class logistic) regression trained with gradient descent, written from scratch in NumPy.</div></div>
-<div class="row"><div class="path">│   ├── train.py</div><div class="desc">The main pipeline: EDA charts → cleaning → de-duplication → split → train 5 models → tune → evaluate → save.</div></div>
+<div class="row"><div class="path">│   ├── preprocess.py</div><div class="desc">Text cleaning: lowercase, remove placeholders, punctuation and stop-words.</div></div>
+<div class="row"><div class="path">│   ├── train.py</div><div class="desc">The main pipeline: charts → cleaning → de-duplication → split → train 4 models → evaluate → save.</div></div>
 <div class="row"><div class="path">│   └── predict.py</div><div class="desc">Predict from the command line, and the 15 hand-written test messages.</div></div>
 <div class="row dir"><div class="path">├── app/</div><div class="desc">The web app.</div></div>
-<div class="row"><div class="path">│   └── streamlit_app.py</div><div class="desc">Three tabs: route one ticket, route a CSV of tickets, and the model report.</div></div>
+<div class="row"><div class="path">│   └── streamlit_app.py</div><div class="desc">Type a message, get the department and confidence; plus a model report.</div></div>
 <div class="row dir"><div class="path">├── models/</div><div class="desc">Trained models saved by <code>train.py</code> (loaded by the app and <code>predict.py</code>).</div></div>
-<div class="row"><div class="path">│   ├── category_model.joblib</div><div class="desc">TF-IDF + Logistic Regression pipeline that predicts the department (11 classes).</div></div>
-<div class="row"><div class="path">│   └── intent_model.joblib</div><div class="desc">The same pipeline type, predicting the specific intent (27 classes).</div></div>
+<div class="row"><div class="path">│   └── ticket_model.joblib</div><div class="desc">TF-IDF + Logistic Regression pipeline that predicts the department (11 classes).</div></div>
 <div class="row dir"><div class="path">├── reports/</div><div class="desc">Results produced by <code>train.py</code>.</div></div>
-<div class="row"><div class="path">│   ├── metrics.json</div><div class="desc">Every number: dataset sizes, scores per model, tuning results, top words per department.</div></div>
-<div class="row"><div class="path">│   ├── model_comparison.csv</div><div class="desc">Accuracy, precision, recall, F1 and CV score for each model.</div></div>
-<div class="row"><div class="path">│   ├── handwritten_test.txt</div><div class="desc">Output of the 15 hand-written test messages (12/15 correct).</div></div>
-<div class="row"><div class="path">│   └── figures/</div><div class="desc">7 charts: class distribution, message length, model comparison, confusion matrix, loss curve, KNN k, tree depth.</div></div>
+<div class="row"><div class="path">│   ├── metrics.json</div><div class="desc">Every number: dataset sizes, scores per model, the confusion matrix.</div></div>
+<div class="row"><div class="path">│   ├── model_comparison.csv</div><div class="desc">Accuracy, macro F1 and cross-validation F1 for each model.</div></div>
+<div class="row"><div class="path">│   ├── handwritten_test.txt</div><div class="desc">Output of the 15 hand-written test messages (13/15 correct).</div></div>
+<div class="row"><div class="path">│   └── figures/</div><div class="desc">4 charts: class distribution, message length, model comparison, confusion matrix.</div></div>
 <div class="row dir"><div class="path">├── presentation/</div><div class="desc">Source of the slide deck.</div></div>
 <div class="row"><div class="path">│   ├── slides/*.html</div><div class="desc">One HTML file per slide.</div></div>
 <div class="row"><div class="path">│   ├── deck.css · deck.json</div><div class="desc">Shared slide styles, and the slide order and title.</div></div>
 <div class="row"><div class="path">│   └── build.py</div><div class="desc">Combines the slides into one web slideshow in <code>docs/presentation/</code>.</div></div>
 <div class="row dir"><div class="path">├── docs/</div><div class="desc">This website (served by GitHub Pages).</div></div>
 <div class="row"><div class="path">├── Project_Proposal.md / .docx</div><div class="desc">The Phase 1 project proposal.</div></div>
-<div class="row"><div class="path">├── environment.yml</div><div class="desc">Conda environment: Python 3.11, pandas, scikit-learn, NLTK, matplotlib, seaborn, Streamlit.</div></div>
+<div class="row"><div class="path">├── environment.yml</div><div class="desc">Conda environment: Python 3.11, pandas, scikit-learn, matplotlib, seaborn, Streamlit.</div></div>
 <div class="row"><div class="path">└── README.md</div><div class="desc">Overview, results, setup and run instructions.</div></div>
 </div>
 
+<h2>The dataset’s columns</h2>
+<p>The CSV comes from the <a href="https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset">Bitext Customer Support dataset</a> on Hugging Face. It has 5 columns:</p>
+<div class="tree">
+<div class="row"><div class="path">instruction</div><div class="desc">The customer’s message, e.g. “question about cancelling order {{Order Number}}”. <b>Used as input (X).</b></div></div>
+<div class="row"><div class="path">category</div><div class="desc">The department that should handle it: one of 11 values (ACCOUNT, CANCEL, CONTACT, DELIVERY, FEEDBACK, INVOICE, ORDER, PAYMENT, REFUND, SHIPPING, SUBSCRIPTION). <b>Used as the label (y).</b></div></div>
+<div class="row"><div class="path">intent</div><div class="desc">The exact request inside the department (27 values, e.g. cancel_order, track_order). Not used.</div></div>
+<div class="row"><div class="path">response</div><div class="desc">A sample reply written for a chatbot. Not used.</div></div>
+<div class="row"><div class="path">flags</div><div class="desc">Letters describing the wording style of the message, e.g. Q = colloquial, Z = contains typos. Not used.</div></div>
+</div>
 <h2>How the pieces connect</h2>
-<p><code>data/</code> → <code>src/train.py</code> (uses <code>preprocess.py</code> and <code>softmax_gd.py</code>) → writes <code>models/</code> and <code>reports/</code> → <code>app/streamlit_app.py</code> and <code>src/predict.py</code> load <code>models/</code> to route new messages.</p>
+<p><code>data/</code> → <code>src/train.py</code> (uses <code>preprocess.py</code>) → writes <code>models/</code> and <code>reports/</code> → <code>app/streamlit_app.py</code> and <code>src/predict.py</code> load <code>models/</code> to route new messages.</p>
 
 <h2>Run it yourself</h2>
 <pre><span class="c"># 1. create the environment</span>
@@ -58,7 +65,7 @@ conda activate ticketrouter
 
 <span class="c"># 2. download the dataset into data/ (command in README.md)</span>
 
-<span class="c"># 3. train, evaluate and save everything (about 1–2 minutes)</span>
+<span class="c"># 3. train, evaluate and save everything (about 1 minute)</span>
 python src/train.py
 
 <span class="c"># 4. try it</span>

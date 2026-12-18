@@ -1,0 +1,14 @@
+<section id="columns" class="alt" style="padding:112px 128px 140px">
+<p class="eyebrow">THE DATA · COLUMNS</p>
+<h2 style="font-size:64px">5 columns, we use 2</h2>
+<table class="t" style="font-size:24px;margin-top:32px">
+<tr><th style="width:16%">Column</th><th style="width:38%">What it holds</th><th style="width:30%">Example</th><th>In our project</th></tr>
+<tr class="best"><td>instruction</td><td>The customer’s message</td><td>question about cancelling order {{Order Number}}</td><td><b>Input (X)</b></td></tr>
+<tr class="best"><td>category</td><td>Department that should handle it (11 values)</td><td>ORDER</td><td><b>Label (y)</b></td></tr>
+<tr><td>intent</td><td>The exact request inside the department (27 values)</td><td>cancel_order</td><td>Not used</td></tr>
+<tr><td>response</td><td>A sample reply written for a chatbot</td><td>I’ve understood you have a question…</td><td>Not used</td></tr>
+<tr><td>flags</td><td>Letters describing the wording style</td><td>BQZ (basic, colloquial, has typos)</td><td>Not used</td></tr>
+</table>
+<p class="lead" style="margin-top:32px;font-size:28px">We predict the department, so we only need the message and its category.</p>
+<aside>intent is a finer label (ORDER splits into cancel, change, place and track order). We keep the project to one clear task: department routing. response is for chatbots that write replies, and flags only describe how each message was generated.</aside>
+</section>

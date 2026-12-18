@@ -1,14 +1,13 @@
 <section id="realworld" class="dark">
 <p class="eyebrow">HONEST TESTING</p>
-<h2>On messages we wrote ourselves: 12 of 15</h2>
+<h2>On messages we wrote ourselves: 13 of 15</h2>
 <p class="lead">The dataset is template-based, so we tested 15 messages that are not in it. Wording it never saw is harder.</p>
 <table class="t" style="margin-top:40px;color:#F7F6F2">
 <tr><th style="width:44%;background:#C2410C">Message we wrote</th><th style="background:#C2410C">Expected</th><th style="background:#C2410C">Predicted</th><th style="background:#C2410C">Confidence</th></tr>
-<tr><td>you charged my card twice!!</td><td>PAYMENT</td><td>CANCEL</td><td>86%</td></tr>
-<tr><td>stop sending me promotional emails</td><td>SUBSCRIPTION</td><td>INVOICE</td><td>84%</td></tr>
-<tr><td>how much does it cost to end my plan early</td><td>CANCEL</td><td>INVOICE</td><td>22%, flagged</td></tr>
+<tr><td>you charged my card twice!!</td><td>PAYMENT</td><td>INVOICE</td><td>17%, flagged</td></tr>
+<tr><td>stop sending me promotional emails</td><td>SUBSCRIPTION</td><td>FEEDBACK</td><td>57%, flagged</td></tr>
 </table>
-<p class="lead" style="margin-top:36px">Low-confidence tickets (&lt; 60%) go to manual review. The fix for the confident mistakes is more varied training data.</p>
+<p class="lead" style="margin-top:36px">Both mistakes had low confidence, so the app sends them to a person (&lt; 60%). The fix is more varied training data.</p>
 <p class="footer">reports/handwritten_test.txt</p>
 <aside>We report this on purpose. 99% on the test set means 99% on data that looks like the training data; real customers write differently. This is our main limitation and the first thing to improve.</aside>
 </section>
